@@ -150,6 +150,11 @@ static bool deserialize_protobuf_payload(buf_t payload,
     buf_t to_deserialize;
 
     if (needs_base64_decoding) {
+        if ((subcommand == SWAP_NG || subcommand == SELL_NG || subcommand == FUND_NG) &&
+            payload.size > 0 && payload.bytes[0] == '.') {
+            PRINTF("Error: NG base64 payload starts with the signature prefix\n");
+            return false;
+        }
         PRINTF("Calling base64_decode before deserializing\n");
         int n = base64_decode(decoded,
                               sizeof(decoded),
