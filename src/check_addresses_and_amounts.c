@@ -48,6 +48,7 @@ static uint16_t check_payout_or_refund_address(command_e ins,
                                                char *appname) {
     uint8_t address_max_size;
     char *address_to_check;
+    uint8_t extra_id_max_size;
     char *extra_id_to_check;
 
     // Depending on the current command, check either PAYOUT or REFUND
@@ -55,13 +56,16 @@ static uint16_t check_payout_or_refund_address(command_e ins,
         address_to_check = G_swap_ctx.swap_transaction.payout_address;
         address_max_size = sizeof(G_swap_ctx.swap_transaction.payout_address);
         extra_id_to_check = G_swap_ctx.swap_transaction.payout_extra_id;
+        extra_id_max_size = sizeof(G_swap_ctx.swap_transaction.payout_extra_id);
     } else {
         address_to_check = G_swap_ctx.swap_transaction.refund_address;
         address_max_size = sizeof(G_swap_ctx.swap_transaction.refund_address);
         extra_id_to_check = G_swap_ctx.swap_transaction.refund_extra_id;
+        extra_id_max_size = sizeof(G_swap_ctx.swap_transaction.refund_extra_id);
     }
-    if (address_to_check[address_max_size - 1] != '\0') {
-        PRINTF("Address to check is not NULL terminated\n");
+    if (address_to_check[address_max_size - 1] != '\0' ||
+        extra_id_to_check[extra_id_max_size - 1] != '\0') {
+        PRINTF("Address or extra id to check is not NULL terminated\n");
         return INCORRECT_COMMAND_DATA;
     }
 
