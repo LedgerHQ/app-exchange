@@ -8,7 +8,8 @@ def get_sub_config(swapped_asset_ticker: str,
                    swapped_asset_decimals: int,
                    chain_id: int,
                    fees_asset_ticker: Optional[str] = None,
-                   fees_asset_decimals: Optional[int] = None) -> bytes:
+                   fees_asset_decimals: Optional[int] = None,
+                   token_address: Optional[bytes] = None) -> bytes:
     cfg = bytearray()
     # Append asset ticker length and ticker
     cfg.append(len(swapped_asset_ticker))
@@ -25,6 +26,15 @@ def get_sub_config(swapped_asset_ticker: str,
         if fees_asset_decimals is not None:
             # Append network asset decimals if any
             cfg.append(fees_asset_decimals)
+    # TODO: To remove when CAL is updated and always sends the token contract address
+    if token_address is not None:
+        # The app reads the fields by position, so the address can only follow a complete fees
+        # asset info
+        assert fees_asset_ticker is not None and fees_asset_decimals is not None, \
+            "A token contract address can only be appended after the fees asset info"
+        assert len(token_address) == 20, "A token contract address is 20 bytes long"
+        # Append the contract address of the swapped token if any
+        cfg += token_address
     return cfg
 
 
