@@ -62,7 +62,7 @@ class GenericEthereumNetworkTests(ExchangeTestRunner):
         else:
             contract = None
 
-        if contract == None:
+        if contract is None:
             with app_client.sign(bip32_path=ETH_PATH,
                                  tx_params={
                                      "nonce": 0,
@@ -173,16 +173,18 @@ class DAITests(GenericEthereumNetworkTests):
     def perform_final_tx(self, destination, send_amount, fees, memo):
         app_client = EthAppClient(self.backend)
 
+        # Named apart from the class' `contract`, the DAI contract itself, which the standard
+        # (non-crosschain) branch below still needs
         if memo == self.valid_payin_extra_data_1:
-            contract = contract_1
+            calldata = contract_1
         elif memo == self.valid_payin_extra_data_2:
-            contract = contract_2
+            calldata = contract_2
         elif memo == self.invalid_payin_extra_data:
-            contract = contract_1
+            calldata = contract_1
         else:
-            contract = None
+            calldata = None
 
-        if contract == None:
+        if calldata is None:
             app_client.provide_token_metadata("DAI", self.DAI_ADDRESS, 18, 1)
             with app_client.sign(bip32_path=ETH_PATH,
                                  tx_params={
@@ -203,7 +205,7 @@ class DAITests(GenericEthereumNetworkTests):
                                      "to": destination,
                                      "value": 0,
                                      "chainId": 1,
-                                     "data": contract,
+                                     "data": calldata,
                                  }):
                 pass
 
