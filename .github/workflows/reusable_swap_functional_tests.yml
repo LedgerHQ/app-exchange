@@ -9,7 +9,7 @@ on:
         type: string
       repo_for_exchange:
         required: false
-        default: 'LedgerHQ/app-exchange'
+        default: 'LedgerHQ/app-exchange-dev'
         type: string
 
       branch_for_stellar:
@@ -18,7 +18,7 @@ on:
         type: string
       repo_for_stellar:
         required: false
-        default: 'LedgerHQ/app-stellar'
+        default: 'LedgerHQ/app-stellar-dev'
         type: string
 
       branch_for_tezos:
@@ -27,7 +27,7 @@ on:
         type: string
       repo_for_tezos:
         required: false
-        default: 'LedgerHQ/app-tezos'
+        default: 'LedgerHQ/app-tezos-dev'
         type: string
 
       branch_for_xrp:
@@ -36,7 +36,7 @@ on:
         type: string
       repo_for_xrp:
         required: false
-        default: 'LedgerHQ/app-xrp'
+        default: 'LedgerHQ/app-xrp-dev'
         type: string
 
       branch_for_ethereum:
@@ -45,7 +45,7 @@ on:
         type: string
       repo_for_ethereum:
         required: false
-        default: 'LedgerHQ/app-ethereum'
+        default: 'LedgerHQ/app-ethereum-dev'
         type: string
 
       branch_for_bitcoin_legacy:
@@ -54,7 +54,7 @@ on:
         type: string
       repo_for_bitcoin_legacy:
         required: false
-        default: 'LedgerHQ/app-bitcoin-legacy'
+        default: 'LedgerHQ/app-bitcoin-legacy-dev'
         type: string
 
       branch_for_bitcoin:
@@ -63,7 +63,7 @@ on:
         type: string
       repo_for_bitcoin:
         required: false
-        default: 'LedgerHQ/app-bitcoin'
+        default: 'LedgerHQ/app-bitcoin-dev'
         type: string
 
       branch_for_polkadot:
@@ -72,7 +72,7 @@ on:
         type: string
       repo_for_polkadot:
         required: false
-        default: 'LedgerHQ/app-polkadot'
+        default: 'LedgerHQ/app-polkadot-dev'
         type: string
 
       branch_for_tron:
@@ -81,7 +81,7 @@ on:
         type: string
       repo_for_tron:
         required: false
-        default: 'LedgerHQ/app-tron'
+        default: 'LedgerHQ/app-tron-dev'
         type: string
 
       branch_for_near:
@@ -90,7 +90,7 @@ on:
         type: string
       repo_for_near:
         required: false
-        default: 'LedgerHQ/app-near'
+        default: 'LedgerHQ/app-near-dev'
         type: string
 
       branch_for_ton:
@@ -99,7 +99,7 @@ on:
         type: string
       repo_for_ton:
         required: false
-        default: 'LedgerHQ/app-ton'
+        default: 'LedgerHQ/app-ton-dev'
         type: string
 
       branch_for_cardano:
@@ -108,7 +108,7 @@ on:
         type: string
       repo_for_cardano:
         required: false
-        default: 'LedgerHQ/app-cardano'
+        default: 'LedgerHQ/app-cardano-dev'
         type: string
 
       branch_for_cosmos:
@@ -117,7 +117,7 @@ on:
         type: string
       repo_for_cosmos:
         required: false
-        default: 'LedgerHQ/app-cosmos'
+        default: 'LedgerHQ/app-cosmos-dev'
         type: string
 
       branch_for_aptos:
@@ -126,7 +126,7 @@ on:
         type: string
       repo_for_aptos:
         required: false
-        default: 'LedgerHQ/app-aptos'
+        default: 'LedgerHQ/app-aptos-dev'
         type: string
 
       branch_for_kas:
@@ -135,7 +135,7 @@ on:
         type: string
       repo_for_kas:
         required: false
-        default: 'LedgerHQ/app-kaspa'
+        default: 'LedgerHQ/app-kaspa-dev'
         type: string
 
       branch_for_celo:
@@ -144,7 +144,7 @@ on:
         type: string
       repo_for_celo:
         required: false
-        default: 'LedgerHQ/app-celo-spender'
+        default: 'LedgerHQ/app-celo-spender-dev'
         type: string
 
       test_filter:
@@ -156,6 +156,10 @@ on:
         required: false
         default: false
         type: boolean
+    secrets:
+      token:
+        description: 'A token with read access to the private application repositories'
+        required: false
 
 jobs:
   build_sideloaded_applications:
@@ -225,6 +229,8 @@ jobs:
       builder: ledger-app-builder
       build_comparison: false
       enable_stack_consumption: false
+    secrets:
+      token: ${{ secrets.token }}
 
   merge_libraries_build:
     name: Merge built libraries
@@ -246,6 +252,8 @@ jobs:
       flags: "TESTING=1 TEST_PUBLIC_KEY=1 TRUSTED_NAME_TEST_KEY=1 DEBUG=1"
       upload_app_binaries_artifact: exchange_binaries
       enable_stack_consumption: false
+    secrets:
+      token: ${{ secrets.token }}
 
   ragger_tests:
     name: Run ragger tests
@@ -262,3 +270,5 @@ jobs:
       test_filter: ${{ inputs.test_filter }}
       regenerate_snapshots: ${{ inputs.regenerate_snapshots }}
       post_stack_consumption: false
+    secrets:
+      token: ${{ secrets.token }}
