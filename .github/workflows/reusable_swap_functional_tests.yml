@@ -102,15 +102,6 @@ on:
         default: 'LedgerHQ/app-ton-dev'
         type: string
 
-      branch_for_cardano:
-        required: false
-        default: 'develop'
-        type: string
-      repo_for_cardano:
-        required: false
-        default: 'LedgerHQ/app-cardano-dev'
-        type: string
-
       branch_for_cosmos:
         required: false
         default: 'develop'
@@ -198,9 +189,6 @@ jobs:
           - name: ton
             repo: ${{ inputs.repo_for_ton }}
             branch: ${{ inputs.branch_for_ton }}
-          - name: cardano
-            repo: ${{ inputs.repo_for_cardano }}
-            branch: ${{ inputs.branch_for_cardano }}
           - name: near
             repo: ${{ inputs.repo_for_near }}
             branch: ${{ inputs.branch_for_near }}
