@@ -35,7 +35,6 @@ def pytest_configure(config):
             "tron": "Tron",
             "ton": "TON",
             "ATOM": "Cosmos",
-            "cardano": "Cardano ADA",
             "near": "NEAR",
             "kaspa": "Kaspa",
             "celo": "Celo",

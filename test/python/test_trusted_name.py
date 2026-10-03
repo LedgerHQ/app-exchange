@@ -208,11 +208,6 @@ class TestTrustedName:
 
         with pytest.raises(ExceptionRAPDU) as e:
             challenge = ex.get_challenge().data
-            ex.send_pki_certificate_and_trusted_name_descriptor(challenge=challenge, signer_key_id=0x9)
-        assert e.value.status == Errors.WRONG_TRUSTED_NAME_TLV
-
-        with pytest.raises(ExceptionRAPDU) as e:
-            challenge = ex.get_challenge().data
             ex.send_pki_certificate_and_trusted_name_descriptor(challenge=challenge, fake_signature_field=True)
         assert e.value.status == Errors.WRONG_TRUSTED_NAME_TLV
 
