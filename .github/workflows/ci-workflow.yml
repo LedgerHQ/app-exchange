@@ -69,6 +69,9 @@ jobs:
           - repo: 'LedgerHQ/app-cardano-dev'
             branch: 'develop'
             use_case: ''
+          - repo: 'LedgerHQ/app-xrp-dev'
+            branch: 'develop'
+            use_case: ''
     uses: LedgerHQ/ledger-app-workflows/.github/workflows/reusable_swap_tests.yml@v1
     with:
       app_repository: ${{ matrix.coin.repo }}

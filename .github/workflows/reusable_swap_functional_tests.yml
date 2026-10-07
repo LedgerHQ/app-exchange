@@ -30,15 +30,6 @@ on:
         default: 'LedgerHQ/app-tezos-dev'
         type: string
 
-      branch_for_xrp:
-        required: false
-        default: 'develop'
-        type: string
-      repo_for_xrp:
-        required: false
-        default: 'LedgerHQ/app-xrp-dev'
-        type: string
-
       branch_for_ethereum:
         required: false
         default: 'develop'
@@ -165,9 +156,6 @@ jobs:
           - name: tezos
             repo: ${{ inputs.repo_for_tezos }}
             branch: ${{ inputs.branch_for_tezos }}
-          - name: xrp
-            repo: ${{ inputs.repo_for_xrp }}
-            branch: ${{ inputs.branch_for_xrp }}
           - name: ethereum
             repo: ${{ inputs.repo_for_ethereum }}
             branch: ${{ inputs.branch_for_ethereum }}
