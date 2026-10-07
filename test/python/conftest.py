@@ -28,7 +28,6 @@ def pytest_configure(config):
             "ethereum": "Ethereum",
             "ethereum_classic": "Ethereum Classic",
             "tezos": "Tezos Wallet",
-            "xrp": "XRP",
             "litecoin": "Litecoin",
             "stellar": "Stellar",
             "DOT": "Polkadot",

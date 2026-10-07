@@ -2,7 +2,6 @@ ragger[tests,speculos] >= 1.9.2
 protobuf
 stellar_sdk
 base58
-xrpl-py
 scalecodec
 bip32
 embit
