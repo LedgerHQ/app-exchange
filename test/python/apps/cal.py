@@ -9,7 +9,6 @@ from .ethereum import BSC_PACKED_DERIVATION_PATH, BSC_CONF
 from .ethereum import DAI_PACKED_DERIVATION_PATH, DAI_CONF
 from .ethereum import ARC_USDC_PACKED_DERIVATION_PATH, ARC_USDC_CONF, ARC_USDC_WITH_ADDRESS_CONF
 from .ethereum import ARC_USDC_NATIVE_DECIMALS_CONF, ARC_USDC_NATIVE_DECIMALS_WITH_ADDRESS_CONF
-from .celo import CELO_CONF, CELO_PACKED_DERIVATION_PATH
 
 from .litecoin import LTC_PACKED_DERIVATION_PATH, LTC_CONF
 from .bitcoin import BTC_PACKED_DERIVATION_PATH, BTC_CONF
@@ -32,7 +31,6 @@ ETH_CURRENCY_CONFIGURATION = CurrencyConfiguration(ticker="ETH", conf=ETH_CONF, 
 ETC_CURRENCY_CONFIGURATION = CurrencyConfiguration(ticker="ETC", conf=ETC_CONF, packed_derivation_path=ETC_PACKED_DERIVATION_PATH)
 BNB_CURRENCY_CONFIGURATION = CurrencyConfiguration(ticker="BNB", conf=BSC_CONF, packed_derivation_path=BSC_PACKED_DERIVATION_PATH)
 DAI_CURRENCY_CONFIGURATION = CurrencyConfiguration(ticker="DAI", conf=DAI_CONF, packed_derivation_path=DAI_PACKED_DERIVATION_PATH)
-CELO_CURRENCY_CONFIGURATION = CurrencyConfiguration(ticker="CELO", conf=CELO_CONF, packed_derivation_path=CELO_PACKED_DERIVATION_PATH)
 MON_CURRENCY_CONFIGURATION = CurrencyConfiguration(ticker="MON", conf=MON_CONF, packed_derivation_path=MON_PACKED_DERIVATION_PATH)
 # Same ticker as the network's native currency on purpose: see ARC_CHAIN_ID in apps/ethereum.py
 ARC_USDC_CURRENCY_CONFIGURATION = CurrencyConfiguration(ticker="USDC", conf=ARC_USDC_CONF, packed_derivation_path=ARC_USDC_PACKED_DERIVATION_PATH)
