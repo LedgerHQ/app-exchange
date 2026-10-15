@@ -56,3 +56,16 @@ docs/deps/*
 # Exchange client build artifacts
 client/dist/
 client/src/ledger_app_clients.exchange.egg-info/
+
+.bash_profile
+.bashrc
+.claude/
+.gitconfig
+.idea
+.mcp.json
+.profile
+.ripgreprc
+.zprofile
+.zshrc
+
+other_projects/

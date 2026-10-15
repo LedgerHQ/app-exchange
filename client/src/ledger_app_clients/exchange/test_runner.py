@@ -155,7 +155,7 @@ class ExchangeTestRunner:
 
             self.exchange_navigation_helper.wait_for_library_spinner()
 
-    def perform_valid_swap_from_custom(self, destination, send_amount, fees, destination_memo, refund_address=None, refund_memo=None, ui_validation=True, allow_alias=True, start_application=True):
+    def perform_valid_swap_from_custom(self, destination, send_amount, fees, destination_memo, refund_address=None, refund_memo=None, ui_validation=True, allow_alias=True, start_application=True, payin_extra_data=None):
         # Refund data is almost always 'valid', make it optional to specify it
         refund_address = self.valid_refund if refund_address is None else refund_address
         refund_memo = self.valid_refund_memo if refund_memo is None else refund_memo
@@ -171,6 +171,9 @@ class ExchangeTestRunner:
             "amount_to_provider": int_to_minimally_sized_bytes(send_amount),
             "amount_to_wallet": b"\246\333t\233+\330\000", # Default
         }
+        # Only set when the test sends both a memo and an extra data blob
+        if payin_extra_data is not None:
+            tx_infos["payin_extra_data"] = payin_extra_data
         if allow_alias:
             self._alias_refund_address = self.alias_address
         self._perform_valid_exchange(subcommand=SubCommand.SWAP_NG,

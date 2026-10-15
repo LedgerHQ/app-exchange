@@ -133,8 +133,20 @@ class EthereumTests(GenericEthereumNetworkTests):
     chain_id = 1
     currency_configuration = cal.ETH_CURRENCY_CONFIGURATION
 
+    # A lone NATIVE extra data byte does not replace the memo: Ethereum receives the memo and refuses it
+    def perform_test_swap_memo_with_native_extra_data(self):
+        self.perform_valid_swap_from_custom(self.valid_destination_1,
+                                            self.valid_send_amount_1,
+                                            self.valid_fees_1,
+                                            "testmemo",
+                                            payin_extra_data=PayinExtraDataID.NATIVE.to_bytes(1, byteorder='big'))
+        with pytest.raises(ExceptionRAPDU) as e:
+            self.perform_coin_specific_final_tx(self.valid_destination_1, self.valid_send_amount_1, self.valid_fees_1, None)
+        assert e.value.status == self.wrong_extra_data_error_code
+        self.assert_exchange_is_started()
+
 class TestsEthereum:
-    @pytest.mark.parametrize('test_to_run', ALL_TESTS_EXCEPT_MEMO)
+    @pytest.mark.parametrize('test_to_run', ALL_TESTS_EXCEPT_MEMO + ["swap_memo_with_native_extra_data"])
     def test_ethereum(self, backend, exchange_navigation_helper, test_to_run):
         EthereumTests(backend, exchange_navigation_helper).run_test(test_to_run)
 

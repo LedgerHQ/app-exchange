@@ -37,7 +37,7 @@ current schema.
 | --------------------------- | - | ------ | -------- | ----------- | ------------------------------------------------------------------------------------------- |
 | `payin_address`             | 1 | string | 151      | Required    | Address the FROM funds are sent to (the partner's deposit address). Signed by the FROM app. |
 | `payin_extra_id`            | 2 | string | 20       | Conditional | Memo/tag/destination-tag for the payin address. Set at most one of `payin_extra_id` / `payin_extra_data` (see [Extra id vs extra data](#extra-id-vs-extra-data)). |
-| `payin_extra_data`          | 13| bytes  | 37       | Conditional | Templated extra data blob, alternative to `payin_extra_id` (see [Extra id vs extra data](#extra-id-vs-extra-data)). |
+| `payin_extra_data`          | 13| bytes  | 33       | Conditional | Templated extra data blob, alternative to `payin_extra_id` (see [Extra id vs extra data](#extra-id-vs-extra-data)). |
 | `refund_address`            | 3 | string | 151      | Required    | Address the FROM funds are refunded to if the swap fails. Checked to belong to the device (mismatch is fatal). |
 | `refund_extra_id`           | 4 | string | 20       | Optional    | Memo/tag for the refund address, passed to the FROM app's address check.                    |
 | `payout_address`            | 5 | string | 151      | Required    | Address the TO funds are credited to. Checked to belong to the device (mismatch triggers the cross-seed warning). |
@@ -148,9 +148,9 @@ needs no extra id.
     | `0x00`      | NATIVE       | 1 byte     |
     | `0x01`      | EVM_CALLDATA | 33 bytes (header + 32-byte hash)   |
     | `0x02`      | OP_RETURN    | 33 bytes (header + 32-byte hash)   |
-    | `0x03`      | SOL_TEMPLATE | 37 bytes (header + 32-byte hash + 4-byte template id) |
 
-    The application enforces the size matching the header byte. A lone `0x00` byte (NATIVE) is
+    The application refuses a `payin_extra_data` that is neither a lone `0x00` byte nor 33 bytes.
+    The FROM application checks the header byte. A lone `0x00` byte (NATIVE) is
     equivalent to sending no extra data. `payin_extra_data` is **not supported on Nano S**.
 
 ### Currencies

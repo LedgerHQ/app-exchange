@@ -19,6 +19,7 @@ class ConfForTest:
     payin_extra_id: Optional[str]
     payin_extra_data: Optional[bytes]
     valid: bool
+    error: Errors = Errors.WRONG_EXTRA_ID_OR_EXTRA_DATA
 
 
 class TestExtraData:
@@ -86,25 +87,18 @@ class TestExtraData:
         else:
             with pytest.raises(ExceptionRAPDU) as e:
                 ex.process_transaction(tx)
-            assert e.value.status == Errors.WRONG_EXTRA_ID_OR_EXTRA_DATA
+            assert e.value.status == configurations.error
 
     @pytest.mark.parametrize('configurations', [
-        # Valid SOL_TEMPLATE: type 0x03 with 32 + 4 bytes payload (total 37 bytes)
+        # Exchange does not filter the header byte, the coin application does
         ConfForTest(payin_extra_id=None,
-                    payin_extra_data=PayinExtraDataID.SOL_TEMPLATE.to_bytes(1, byteorder='big') + bytes([0x0F] * 36),
+                    payin_extra_data=bytes([0x03]) + bytes([0x0F] * 32),
                     valid=True),
-        # Invalid SOL_TEMPLATE: type 0x03 with wrong size (8 bytes payload instead of 36)
+        # A payin_extra_data longer than header + 32 bytes hash does not fit in the protobuf field
         ConfForTest(payin_extra_id=None,
-                    payin_extra_data=PayinExtraDataID.SOL_TEMPLATE.to_bytes(1, byteorder='big') + bytes([0x0F] * 8),
-                    valid=False),
-        # Invalid SOL_TEMPLATE: type 0x03 with wrong size (32 bytes payload instead of 36)
-        ConfForTest(payin_extra_id=None,
-                    payin_extra_data=PayinExtraDataID.SOL_TEMPLATE.to_bytes(1, byteorder='big') + bytes([0x0F] * 32),
-                    valid=False),
-        # Invalid SOL_TEMPLATE: type 0x03 with wrong size (no payload)
-        ConfForTest(payin_extra_id=None,
-                    payin_extra_data=PayinExtraDataID.SOL_TEMPLATE.to_bytes(1, byteorder='big'),
-                    valid=False),
+                    payin_extra_data=bytes([0x03]) + bytes([0x0F] * 36),
+                    valid=False,
+                    error=Errors.DESERIALIZATION_FAILED),
         # Valid EVM_CALLDATA: type 0x01 with 32 bytes payload (total 33 bytes)
         ConfForTest(payin_extra_id=None,
                     payin_extra_data=PayinExtraDataID.EVM_CALLDATA.to_bytes(1, byteorder='big') + bytes([0x0F] * 32),
@@ -171,4 +165,4 @@ class TestExtraData:
         else:
             with pytest.raises(ExceptionRAPDU) as e:
                 ex.process_transaction(tx)
-            assert e.value.status == Errors.WRONG_EXTRA_ID_OR_EXTRA_DATA
+            assert e.value.status == configurations.error
