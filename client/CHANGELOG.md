@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-10-15
+
+### Removed
+
+- `PayinExtraDataID.SOL_TEMPLATE`, Exchange no longer accepts a 37 bytes `payin_extra_data`
+
+### Added
+
+- Optional `payin_extra_data` argument in `perform_valid_swap_from_custom()` of the test runner
+
 ## [0.1.0] - 2025-12-10
 
 ### Change

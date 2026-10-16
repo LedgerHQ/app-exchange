@@ -194,17 +194,18 @@ static bool deserialize_protobuf_payload(buf_t payload,
 
 static bool check_extra_id_extra_data(subcommand_e subcommand) {
     if (subcommand == SWAP || subcommand == SWAP_NG) {
-        ledger_swap_NewTransactionResponse_payin_extra_data_t *extra =
-            &G_swap_ctx.swap_transaction.payin_extra_data;
+        PRINTF("Checking payin_extra_id and payin_extra_data\n");
         // has_extra_id == extra id string is not 0 sized
         bool has_extra_id = (G_swap_ctx.swap_transaction.payin_extra_id[0] != '\0');
         // has_extra_data == extra data is not empty and does not have only one byte NATIVE id (0)
-        bool has_extra_data = (extra->size != 0 && !(extra->size == 1 && extra->bytes[0] == 0));
+        bool has_extra_data = (G_swap_ctx.swap_transaction.payin_extra_data.size != 0 &&
+                               !(G_swap_ctx.swap_transaction.payin_extra_data.size == 1 &&
+                                 G_swap_ctx.swap_transaction.payin_extra_data.bytes[0] == 0));
         if (has_extra_id && has_extra_data) {
             PRINTF("Error: both payin_extra_id '%s' and payin_extra_data '%.*H' received\n",
                    G_swap_ctx.swap_transaction.payin_extra_id,
-                   extra->size,
-                   extra->bytes);
+                   G_swap_ctx.swap_transaction.payin_extra_data.size,
+                   G_swap_ctx.swap_transaction.payin_extra_data.bytes);
             return false;
         }
 
@@ -216,32 +217,24 @@ static bool check_extra_id_extra_data(subcommand_e subcommand) {
             return false;
 #endif
 
-            // Check size based on the header byte (first byte indicates the type)
-            // 0x00: NATIVE, 0x01: EVM_CALLDATA (32 bytes), 0x02: OP_RETURN (32 bytes), 0x03:
-            // SOL_TEMPLATE (36 bytes)
-            uint8_t extra_data_type = extra->bytes[0];
-            size_t expected_size;
-
-            if (extra_data_type == 0x03) {
-                // SOL_TEMPLATE: header + 32 bytes hash + 4 bytes template id
-                expected_size = 37;
-            } else {
-                // Standard templates: header + 32 bytes hash
-                expected_size = 33;
-            }
-
-            if (extra->size != expected_size) {
-                PRINTF(
-                    "Error: incorrect payin_extra_data size %d != %d for type 0x%02X; "
-                    "payin_extra_data = %.*H\n",
-                    extra->size,
-                    expected_size,
-                    extra_data_type,
-                    extra->size,
-                    extra->bytes);
+            // Every template is a header byte followed by a 32 bytes hash, the field max size
+            if (G_swap_ctx.swap_transaction.payin_extra_data.size !=
+                sizeof(G_swap_ctx.swap_transaction.payin_extra_data.bytes)) {
+                PRINTF("Error: incorrect payin_extra_data size %d != %u; payin_extra_data = %.*H\n",
+                       G_swap_ctx.swap_transaction.payin_extra_data.size,
+                       sizeof(G_swap_ctx.swap_transaction.payin_extra_data.bytes),
+                       G_swap_ctx.swap_transaction.payin_extra_data.size,
+                       G_swap_ctx.swap_transaction.payin_extra_data.bytes);
                 return false;
             }
+            PRINTF("payin_extra_data=%.*H\n",
+                   G_swap_ctx.swap_transaction.payin_extra_data.size,
+                   G_swap_ctx.swap_transaction.payin_extra_data.bytes);
+        } else {
+            PRINTF("No templated payin_extra_data received\n");
         }
+    } else {
+        PRINTF("No payin extra check for subcommand %d\n", subcommand);
     }
     return true;
 }

@@ -30,10 +30,10 @@ int start_signing_transaction(const command_t *cmd) {
         lib_in_out_params.amount = G_swap_ctx.swap_transaction.amount_to_provider.bytes;
         lib_in_out_params.amount_length = G_swap_ctx.swap_transaction.amount_to_provider.size;
         lib_in_out_params.destination_address = G_swap_ctx.swap_transaction.payin_address;
-        if (G_swap_ctx.swap_transaction.payin_extra_data.size > 0) {
-            PRINTF("Using extra data type 0x%02X, size %d: %.*H\n",
-                   G_swap_ctx.swap_transaction.payin_extra_data.bytes[0],
-                   G_swap_ctx.swap_transaction.payin_extra_data.size,
+        // A lone NATIVE byte is not a templated extra data, the payin_extra_id is used instead
+        if (G_swap_ctx.swap_transaction.payin_extra_data.size ==
+            sizeof(G_swap_ctx.swap_transaction.payin_extra_data.bytes)) {
+            PRINTF("Using extra data %.*H\n",
                    G_swap_ctx.swap_transaction.payin_extra_data.size,
                    G_swap_ctx.swap_transaction.payin_extra_data.bytes);
             lib_in_out_params.destination_address_extra_id =
