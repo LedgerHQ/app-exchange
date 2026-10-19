@@ -14,7 +14,7 @@ TEZOS_ADDRESS_DECODER = {
     encode_address("e6330795ffe18f873b83cb13662442b87bd98c40"): "e6330795ffe18f873b83cb13662442b87bd98c40",
 }
 
-# ExchangeTestRunner implementation for Stellar
+# ExchangeTestRunner implementation for Tezos
 class TezosTests(ExchangeTestRunner):
     currency_configuration = cal.XTZ_CURRENCY_CONFIGURATION
     valid_destination_1 = encode_address("e6330795ffe18f873b83cb13662442b87bd98c22")
