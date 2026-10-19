@@ -1,6 +1,5 @@
 ragger[tests,speculos] >= 1.9.2
 protobuf
-stellar_sdk
 base58
 scalecodec
 bip32

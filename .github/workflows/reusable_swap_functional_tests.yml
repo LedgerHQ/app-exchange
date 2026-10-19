@@ -12,15 +12,6 @@ on:
         default: 'LedgerHQ/app-exchange-dev'
         type: string
 
-      branch_for_stellar:
-        required: false
-        default: 'develop'
-        type: string
-      repo_for_stellar:
-        required: false
-        default: 'LedgerHQ/app-stellar-dev'
-        type: string
-
       branch_for_tezos:
         required: false
         default: 'develop'
@@ -150,9 +141,6 @@ jobs:
       fail-fast: false
       matrix:
         coin:
-          - name: stellar
-            repo: ${{ inputs.repo_for_stellar }}
-            branch: ${{ inputs.branch_for_stellar }}
           - name: tezos
             repo: ${{ inputs.repo_for_tezos }}
             branch: ${{ inputs.branch_for_tezos }}
