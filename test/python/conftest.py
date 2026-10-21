@@ -35,7 +35,6 @@ def pytest_configure(config):
             "ATOM": "Cosmos",
             "near": "NEAR",
             "kaspa": "Kaspa",
-            "celo": "Celo",
         }
 
         configuration.OPTIONAL.SIDELOADED_APPS_DIR = "test/python/lib_binaries/"

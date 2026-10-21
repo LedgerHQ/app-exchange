@@ -111,15 +111,6 @@ on:
         default: 'LedgerHQ/app-kaspa-dev'
         type: string
 
-      branch_for_celo:
-        required: false
-        default: 'develop'
-        type: string
-      repo_for_celo:
-        required: false
-        default: 'LedgerHQ/app-celo-spender-dev'
-        type: string
-
       test_filter:
         required: false
         default: '""'
@@ -177,10 +168,6 @@ jobs:
           - name: kaspa
             repo: ${{ inputs.repo_for_kas }}
             branch: ${{ inputs.branch_for_kas }}
-          - name: celo
-            repo: ${{ inputs.repo_for_celo }}
-            branch: ${{ inputs.branch_for_celo }}
-
     uses: LedgerHQ/ledger-app-workflows/.github/workflows/reusable_build.yml@v1
     with:
       app_repository: ${{ matrix.coin.repo }}
