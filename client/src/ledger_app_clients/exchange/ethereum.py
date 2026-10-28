@@ -18,7 +18,6 @@ def get_sub_config(swapped_asset_ticker: str,
     cfg.append(swapped_asset_decimals)
     # Append chain id
     cfg += struct.pack(">Q", chain_id)
-    # TODO: To remove when CAL is updated and always send the native ticker and decimals
     if fees_asset_ticker is not None:
         # Append network ticker length and ticker if any
         cfg.append(len(fees_asset_ticker))
