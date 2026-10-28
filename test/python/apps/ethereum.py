@@ -15,8 +15,8 @@ ETC_PATH = "m/44'/61'/0'/0/0"
 ETC_CONF = create_currency_config("ETC", "Ethereum Classic", get_sub_config("ETC", 18, 61, "ETC", 18))
 ETC_PACKED_DERIVATION_PATH = pack_derivation_path(ETC_PATH)
 
-# DAI configuration without native ticker and decimals to ensure retrocompatibility checks
-DAI_CONF = create_currency_config("DAI", "Ethereum", get_sub_config("DAI", 18, 1))
+# ERC-20 token on the app's own chain, without the optional token contract address
+DAI_CONF = create_currency_config("DAI", "Ethereum", get_sub_config("DAI", 18, 1, "ETH", 18))
 DAI_PACKED_DERIVATION_PATH = pack_derivation_path(ETH_PATH)
 
 # Arc-like network whose native gas currency shares its ticker ("USDC") with the ERC-20 token being swapped.
