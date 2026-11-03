@@ -1,8 +1,6 @@
 ragger[tests,speculos] >= 1.9.2
 protobuf
-stellar_sdk
 base58
-xrpl-py
 scalecodec
 bip32
 embit
@@ -10,8 +8,6 @@ fastcrc
 ledger_app_clients.ethereum
 pytoniq-core
 tonsdk
-pysui_tx @ git+https://github.com/Fingolfin69/pysui_tx@main
 aptos-sdk
 secp256k1
 hiero-sdk-python==0.1.2
-./client

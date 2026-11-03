@@ -155,7 +155,7 @@ class ExchangeTestRunner:
 
             self.exchange_navigation_helper.wait_for_library_spinner()
 
-    def perform_valid_swap_from_custom(self, destination, send_amount, fees, destination_memo, refund_address=None, refund_memo=None, ui_validation=True, allow_alias=True, start_application=True):
+    def perform_valid_swap_from_custom(self, destination, send_amount, fees, destination_memo, refund_address=None, refund_memo=None, ui_validation=True, allow_alias=True, start_application=True, payin_extra_data=None):
         # Refund data is almost always 'valid', make it optional to specify it
         refund_address = self.valid_refund if refund_address is None else refund_address
         refund_memo = self.valid_refund_memo if refund_memo is None else refund_memo
@@ -171,6 +171,9 @@ class ExchangeTestRunner:
             "amount_to_provider": int_to_minimally_sized_bytes(send_amount),
             "amount_to_wallet": b"\246\333t\233+\330\000", # Default
         }
+        # Only set when the test sends both a memo and an extra data blob
+        if payin_extra_data is not None:
+            tx_infos["payin_extra_data"] = payin_extra_data
         if allow_alias:
             self._alias_refund_address = self.alias_address
         self._perform_valid_exchange(subcommand=SubCommand.SWAP_NG,
@@ -258,10 +261,6 @@ class ExchangeTestRunner:
         # We don't care at all for the subcommand / rate
         ExchangeClient(self.backend, Rate.FIXED, SubCommand.SWAP_NG).assert_exchange_is_started()
 
-    def skip_thorswap_if_needed(self):
-        if self.backend.firmware.device == "nanos":
-            pytest.skip("Thorswap is not implemented on NanoS device")
-
     #########################################################
     # Generic SWAP tests functions, call them in your tests #
     #########################################################
@@ -337,19 +336,16 @@ class ExchangeTestRunner:
     #######################################################################
 
     def perform_test_thorswap_valid_1(self):
-        self.skip_thorswap_if_needed()
         self.perform_valid_thorswap_from_custom(self.valid_destination_1, self.valid_send_amount_1, self.valid_fees_1, self.valid_payin_extra_data_1)
         self.perform_coin_specific_final_tx(self.valid_destination_1, self.valid_send_amount_1, self.valid_fees_1, self.valid_payin_extra_data_1)
         self.assert_exchange_is_started()
 
     def perform_test_thorswap_valid_2(self):
-        self.skip_thorswap_if_needed()
         self.perform_valid_thorswap_from_custom(self.valid_destination_1, self.valid_send_amount_1, self.valid_fees_1, self.valid_payin_extra_data_2)
         self.perform_coin_specific_final_tx(self.valid_destination_1, self.valid_send_amount_1, self.valid_fees_1, self.valid_payin_extra_data_2)
         self.assert_exchange_is_started()
 
     def perform_test_thorswap_wrong_hash(self):
-        self.skip_thorswap_if_needed()
         self.perform_valid_thorswap_from_custom(self.valid_destination_1, self.valid_send_amount_1, self.valid_fees_1, self.valid_payin_extra_data_1)
         with pytest.raises(ExceptionRAPDU) as e:
             self.perform_coin_specific_final_tx(self.valid_destination_1, self.valid_send_amount_1, self.valid_fees_1, self.valid_payin_extra_data_2)
@@ -357,7 +353,6 @@ class ExchangeTestRunner:
         self.assert_exchange_is_started()
 
     def perform_test_thorswap_invalid_type(self):
-        self.skip_thorswap_if_needed()
         self.perform_valid_thorswap_from_custom(self.valid_destination_1, self.valid_send_amount_1, self.valid_fees_1, self.invalid_payin_extra_data)
         with pytest.raises(ExceptionRAPDU) as e:
             self.perform_coin_specific_final_tx(self.valid_destination_1, self.valid_send_amount_1, self.valid_fees_1, self.invalid_payin_extra_data)
@@ -365,7 +360,6 @@ class ExchangeTestRunner:
         self.assert_exchange_is_started()
 
     def perform_test_thorswap_unexpected_extra_data(self):
-        self.skip_thorswap_if_needed()
         self.perform_valid_swap_from_custom(self.valid_destination_1, self.valid_send_amount_1, self.valid_fees_1, "")
         with pytest.raises(ExceptionRAPDU) as e:
             self.perform_coin_specific_final_tx(self.valid_destination_1, self.valid_send_amount_1, self.valid_fees_1, self.valid_payin_extra_data_1)
@@ -373,7 +367,6 @@ class ExchangeTestRunner:
         self.assert_exchange_is_started()
 
     def perform_test_thorswap_missing_extra_data(self):
-        self.skip_thorswap_if_needed()
         self.perform_valid_thorswap_from_custom(self.valid_destination_1, self.valid_send_amount_1, self.valid_fees_1, self.valid_payin_extra_data_1)
         with pytest.raises(ExceptionRAPDU) as e:
             self.perform_coin_specific_final_tx(self.valid_destination_1, self.valid_send_amount_1, self.valid_fees_1, None)
@@ -497,6 +490,7 @@ SWAP_TESTS = [test for test in ALL_TESTS if "swap" in test]
 FUND_TESTS = [test for test in ALL_TESTS if "fund" in test]
 SELL_TESTS = [test for test in ALL_TESTS if "sell" in test]
 VALID_TESTS = [test for test in ALL_TESTS if "valid" in test]
+THORSWAP_TESTS = [test for test in ALL_TESTS if "thorswap" in test]
 
 def common_part(a, b) -> List:
     a_set = set(a)

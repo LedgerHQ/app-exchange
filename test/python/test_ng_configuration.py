@@ -2,10 +2,11 @@ import pytest
 import copy
 
 from cryptography.hazmat.primitives.asymmetric import ec
+from ragger.error import ExceptionRAPDU
 
-from ledger_app_clients.exchange.client import ExchangeClient, Rate, SubCommand
-from ledger_app_clients.exchange.transaction_builder import SWAP_NG_SPECS, SELL_NG_SPECS, FUND_NG_SPECS, get_partner_curve, get_credentials, craft_and_sign_tx, SignatureComputation, SignatureEncoding, PayloadEncoding
-from ledger_app_clients.exchange.signing_authority import SigningAuthority, LEDGER_SIGNER
+from exchange_client.client import ExchangeClient, Rate, SubCommand, Errors
+from exchange_client.transaction_builder import SWAP_NG_SPECS, SELL_NG_SPECS, FUND_NG_SPECS, get_partner_curve, get_credentials, craft_and_sign_tx, SignatureComputation, SignatureEncoding, PayloadEncoding
+from exchange_client.signing_authority import SigningAuthority, LEDGER_SIGNER
 
 # Some valid infos for TX. Content is irrelevant for the test
 
@@ -49,6 +50,22 @@ TEST_NAME_SUFFIX = {
 FEES = 100
 
 class TestNGConfiguration:
+
+    @pytest.mark.parametrize("specs", [SWAP_NG_SPECS, SELL_NG_SPECS, FUND_NG_SPECS], ids=["swap_ng", "sell_ng", "fund_ng"])
+    def test_dot_prefixed_base64_payload(self, backend, specs):
+        ex = ExchangeClient(backend, Rate.FIXED, specs.subcommand_id)
+        partner = SigningAuthority(curve=get_partner_curve(specs.subcommand_id), name="Name")
+        transaction_id = ex.init_transaction().data
+        credentials = get_credentials(specs.subcommand_id, partner)
+        ex.set_partner_key(credentials)
+        ex.check_partner_key(LEDGER_SIGNER.sign(credentials))
+
+        # The partner signs '.' || payload, the device must not take that as the payload itself
+        payload = specs.craft_pb(TX_INFOS[specs.subcommand_id], transaction_id)
+        for attack_payload in [b"." + payload, b"." + payload.rstrip(b"=")]:
+            with pytest.raises(ExceptionRAPDU) as error:
+                ex.process_transaction(specs.craft_transaction(attack_payload, FEES))
+            assert error.value.status == Errors.DESERIALIZATION_FAILED
 
     @pytest.mark.parametrize("specs_param", [SWAP_NG_SPECS, SELL_NG_SPECS, FUND_NG_SPECS], ids=["swap_ng", "sell_ng", "fund_ng"])
     @pytest.mark.parametrize("payload_encoding", [PayloadEncoding.BASE_64_URL, PayloadEncoding.BYTES_ARRAY], ids=["base_56", "b_array"])

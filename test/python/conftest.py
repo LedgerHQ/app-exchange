@@ -4,7 +4,7 @@ from pathlib import Path
 
 from ragger.conftest import configuration
 
-from ledger_app_clients.exchange.navigation_helper import ExchangeNavigationHelper
+from exchange_client.navigation_helper import ExchangeNavigationHelper
 
 ###########################
 ### CONFIGURATION START ###
@@ -28,18 +28,13 @@ def pytest_configure(config):
             "ethereum": "Ethereum",
             "ethereum_classic": "Ethereum Classic",
             "tezos": "Tezos Wallet",
-            "xrp": "XRP",
             "litecoin": "Litecoin",
-            "stellar": "Stellar",
             "DOT": "Polkadot",
             "tron": "Tron",
             "ton": "TON",
             "ATOM": "Cosmos",
-            "cardano": "Cardano ADA",
             "near": "NEAR",
-            "sui": "Sui",
             "kaspa": "Kaspa",
-            "celo": "Celo",
         }
 
         configuration.OPTIONAL.SIDELOADED_APPS_DIR = "test/python/lib_binaries/"

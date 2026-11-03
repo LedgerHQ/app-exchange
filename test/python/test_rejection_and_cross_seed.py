@@ -3,12 +3,12 @@ import pytest
 from ragger.utils import RAPDU, prefix_with_len, create_currency_config
 from ragger.error import ExceptionRAPDU
 
-from ledger_app_clients.exchange.client import ExchangeClient, Rate, SubCommand, Errors, Command, P2_EXTEND, P2_MORE, EXCHANGE_CLASS
-from ledger_app_clients.exchange.transaction_builder import get_partner_curve, LEGACY_SUBCOMMANDS, ALL_SUBCOMMANDS, NEW_SUBCOMMANDS, get_credentials, craft_and_sign_tx
-from ledger_app_clients.exchange.signing_authority import SigningAuthority, LEDGER_SIGNER
-from ledger_app_clients.exchange.utils import handle_lib_call_start_or_stop
-from .apps import cal as cal
-from .apps.ethereum import ETC_PACKED_DERIVATION_PATH, ETH_PATH
+from exchange_client.client import ExchangeClient, Rate, SubCommand, Errors, Command, P2_EXTEND, P2_MORE, EXCHANGE_CLASS
+from exchange_client.transaction_builder import get_partner_curve, LEGACY_SUBCOMMANDS, ALL_SUBCOMMANDS, NEW_SUBCOMMANDS, get_credentials, craft_and_sign_tx
+from exchange_client.signing_authority import SigningAuthority, LEDGER_SIGNER
+from exchange_client.utils import handle_lib_call_start_or_stop
+from apps import cal as cal
+from apps.ethereum import ETC_PACKED_DERIVATION_PATH, ETH_PATH
 from ledger_app_clients.ethereum.client import EthAppClient
 
 CURRENCY_FROM = cal.ETH_CURRENCY_CONFIGURATION
@@ -51,7 +51,7 @@ TX_INFOS = {
 FEES = 100
 
 class TestRejection:
-    def _prepare_swap(self, ex, exchange_navigation_helper, subcommand, fake_payout_address=None):
+    def _prepare_swap(self, ex, exchange_navigation_helper, subcommand, fake_payout_address=None, payout_extra_id=None):
         # Add a "_fund" / "_sell" / "_swap" suffix to the snapshot directory
         suffix = "_" + subcommand.get_operation
         exchange_navigation_helper.set_test_name_suffix(suffix)
@@ -64,6 +64,8 @@ class TestRejection:
         tx_infos = TX_INFOS[subcommand].copy()
         if fake_payout_address is not None:
             tx_infos["payout_address"] = fake_payout_address
+        if payout_extra_id is not None:
+            tx_infos["payout_extra_id"] = payout_extra_id
         tx, tx_signature = craft_and_sign_tx(subcommand, tx_infos, transaction_id, FEES, partner)
         ex.process_transaction(tx)
         ex.check_transaction_signature(tx_signature)
@@ -112,7 +114,7 @@ class TestRejection:
         assert e.value.status == Errors.UNEXPECTED_INSTRUCTION
 
     def test_cross_seed_accept_then_reject(self, backend, exchange_navigation_helper):
-        if backend.firmware.is_nano:
+        if backend.device.is_nano:
             pytest.skip("No warning on Nano devices")
         ex = ExchangeClient(backend, Rate.FIXED, SubCommand.SWAP_NG)
         self._prepare_swap(ex, exchange_navigation_helper, SubCommand.SWAP_NG, fake_payout_address=b'bc1qqtl9jlrwcr3fsfcjj2du7pu6fcgaxl5dsw2vyg0000')
@@ -130,15 +132,15 @@ class TestRejection:
             ex.start_signing_transaction()
         assert e.value.status == Errors.UNEXPECTED_INSTRUCTION
 
-    def _cross_swap_valid(self, backend, exchange_navigation_helper, payout_address, fixed_rate=True):
+    def _cross_swap_valid(self, backend, exchange_navigation_helper, payout_address, fixed_rate=True, payout_extra_id=None):
         rate = Rate.FIXED if fixed_rate else Rate.FLOATING
         ex = ExchangeClient(backend, rate, SubCommand.SWAP_NG)
-        self._prepare_swap(ex, exchange_navigation_helper, SubCommand.SWAP_NG, fake_payout_address=payout_address)
+        self._prepare_swap(ex, exchange_navigation_helper, SubCommand.SWAP_NG, fake_payout_address=payout_address, payout_extra_id=payout_extra_id)
 
         # Request the final address check and UI approval request on the device
         with ex.prompt_ui_display():
             exchange_navigation_helper.cross_seed_accept()
-            if not backend.firmware.is_nano:
+            if not backend.device.is_nano:
                 # On Nano devices we have only one review
                 exchange_navigation_helper.simple_accept()
 
@@ -171,6 +173,19 @@ class TestRejection:
 
     def test_cross_seed_accept_then_accept_max_length(self, backend, exchange_navigation_helper):
         self._cross_swap_valid(backend, exchange_navigation_helper, b'bc1qqtl9jlrwcr3fsfcjj2du7pu6fcgaxl5dsw2vyg0000bc1qqtl9jlrwcr3fsfcjj2du7pu6fcgaxl5dsw2vyg0000bc1qqtl9jlrwcr3fsfcjj2du7pu6fcgaxl5dsw2vyg0000bc1qqtl9jlrw')
+
+    # The extra id (memo, destination tag, ...) is part of the payout destination and must be
+    # displayed too. This uses the same payout address as
+    # test_cross_seed_accept_then_accept_medium_length so that the only difference between the two
+    # snapshot sets is the extra id.
+    # Note that we can't test an on seed address with a wrong extra id: the Ethereum lib app
+    # ignores extra_id_to_check, so such a TX is accepted and never flagged as cross seed.
+    def test_cross_seed_accept_then_accept_medium_length_with_memo(self, backend, exchange_navigation_helper):
+        self._cross_swap_valid(backend, exchange_navigation_helper, b'0xd692Cb1346262F584D17B4B470954501f6715a82', payout_extra_id=b'1234567')
+
+    # payout_extra_id is a char[20], check that the 19 usable characters are fully displayed
+    def test_cross_seed_accept_then_accept_with_memo_max_length(self, backend, exchange_navigation_helper):
+        self._cross_swap_valid(backend, exchange_navigation_helper, b'0xd692Cb1346262F584D17B4B470954501f6715a82', payout_extra_id=b'0123456789012345678')
 
     def test_cross_seed_accept_then_accept_floating(self, backend, exchange_navigation_helper):
         self._cross_swap_valid(backend, exchange_navigation_helper, b'0xd692Cb1346262F584D17B4B470954501f6715a82', fixed_rate=False)

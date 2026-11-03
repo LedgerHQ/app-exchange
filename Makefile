@@ -28,7 +28,7 @@ APPNAME = "Exchange"
 # Application version
 APPVERSION_M = 4
 APPVERSION_N = 4
-APPVERSION_P = 4
+APPVERSION_P = 5
 APPVERSION = "$(APPVERSION_M).$(APPVERSION_N).$(APPVERSION_P)"
 
 # Application source files
@@ -111,7 +111,8 @@ DEFINES += HAVE_SPRINTF
 #DISABLE_STANDARD_BAGL_UX_FLOW = 1
 #DISABLE_DEBUG_LEDGER_ASSERT = 1
 #DISABLE_DEBUG_THROW = 1
-
+ENABLE_TLV_LIBRARY = 1
+ENABLE_PKI_LIBRARY = 1
 ENABLE_NBGL_FOR_NANO_DEVICES = 1
 
 ########################################
@@ -172,7 +173,7 @@ include $(BOLOS_SDK)/Makefile.standard_app
 ########################################
 .PHONY: proto
 proto:
-	make -C ledger-nanopb/generator/proto
-	protoc --nanopb_out=. src/proto/protocol.proto --plugin=protoc-gen-nanopb=ledger-nanopb/generator/protoc-gen-nanopb
+	make -C nanopb/nanopb-0.3.9/generator/proto
+	protoc --nanopb_out=. src/proto/protocol.proto --plugin=protoc-gen-nanopb=nanopb/nanopb-0.3.9/generator/protoc-gen-nanopb
 	protoc --python_out=. src/proto/protocol.proto
 	mv src/proto/protocol_pb2.py client/src/ledger_app_clients/exchange/pb/exchange_pb2.py

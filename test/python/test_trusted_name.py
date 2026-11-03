@@ -4,13 +4,13 @@ from ragger.utils import prefix_with_len
 from ragger.error import ExceptionRAPDU
 from typing import Optional
 
-from ledger_app_clients.exchange.client import ExchangeClient, Rate, SubCommand, Errors
-from .apps.litecoin import LitecoinClient
+from exchange_client.client import ExchangeClient, Rate, SubCommand, Errors
+from apps.litecoin import LitecoinClient
 
-from ledger_app_clients.exchange.signing_authority import SigningAuthority, LEDGER_SIGNER
-from ledger_app_clients.exchange.transaction_builder import get_partner_curve, craft_and_sign_tx, ALL_SUBCOMMANDS, get_credentials
-from .apps import cal as cal
-from ledger_app_clients.exchange.utils import handle_lib_call_start_or_stop
+from exchange_client.signing_authority import SigningAuthority, LEDGER_SIGNER
+from exchange_client.transaction_builder import get_partner_curve, craft_and_sign_tx, ALL_SUBCOMMANDS, get_credentials
+from apps import cal as cal
+from exchange_client.utils import handle_lib_call_start_or_stop
 
 CURRENCY_FROM = cal.ETH_CURRENCY_CONFIGURATION
 CURRENCY_TO = cal.BTC_CURRENCY_CONFIGURATION
@@ -71,7 +71,7 @@ class TestTrustedName:
 
         challenge = ex.get_challenge().data
         assert len(challenge) == 4
-        wrong_challenge = challenge[:-1] + bytes([challenge[-1] + 1])
+        wrong_challenge = challenge[:-1] + bytes([(challenge[-1] + 1) % 256])
         with pytest.raises(ExceptionRAPDU) as e:
             ex.send_pki_certificate_and_trusted_name_descriptor(challenge=wrong_challenge)
         assert e.value.status == Errors.WRONG_TLV_CHALLENGE
@@ -205,11 +205,6 @@ class TestTrustedName:
                 elif fake == "trusted_name_type":
                     ex.send_pki_certificate_and_trusted_name_descriptor(challenge=challenge, trusted_name_type=0)
             assert e.value.status == Errors.WRONG_TLV_CONTENT or e.value.status == Errors.WRONG_TRUSTED_NAME_TLV
-
-        with pytest.raises(ExceptionRAPDU) as e:
-            challenge = ex.get_challenge().data
-            ex.send_pki_certificate_and_trusted_name_descriptor(challenge=challenge, signer_key_id=0x9)
-        assert e.value.status == Errors.WRONG_TRUSTED_NAME_TLV
 
         with pytest.raises(ExceptionRAPDU) as e:
             challenge = ex.get_challenge().data

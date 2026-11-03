@@ -178,7 +178,7 @@ static inline void prepare_title_and_confirm(void) {
  *     PAIRS LIST     *
  **********************/
 
-static nbgl_layoutTagValue_t pairs[8];
+static nbgl_layoutTagValue_t pairs[9];
 static nbgl_layoutTagValueList_t pair_list;
 
 static inline void prepare_pairs_list(void) {
@@ -240,6 +240,12 @@ static inline void prepare_pairs_list(void) {
         pairs[index].item = "Receive address";
         pairs[index].value = G_swap_ctx.swap_transaction.payout_address;
         index++;
+
+        if (G_swap_ctx.swap_transaction.payout_extra_id[0] != '\0') {
+            pairs[index].item = "Receive memo/tag";
+            pairs[index].value = G_swap_ctx.swap_transaction.payout_extra_id;
+            index++;
+        }
     }
 
     // Register the pairs we prepared into the pair list
