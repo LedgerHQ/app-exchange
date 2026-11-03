@@ -9,7 +9,7 @@ class CosmosTests(ExchangeTestRunner):
     currency_configuration = cal.COSMOS_CURRENCY_CONFIGURATION
     valid_destination_1 = "cosmos1wkd9tfm5pqvhhaxq77wv9tvjcsazuaykwsld65"
     valid_destination_2 = "cosmos14lultfckehtszvzw4ehu0apvsr77afvyhgqhwh"
-    valid_refund = "cosmos1xma4fjm0lm4y6j3f82hzzwycjas5dkcn7pzjlk"
+    valid_refund = "cosmos14fvk5p9v2mkxpgu2fnyqk753udp536q9xamvmz"
     valid_send_amount_1 = 234567822222222
     valid_send_amount_2 = 2345678234234234
     valid_fees_1 = 173469283649234

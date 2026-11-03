@@ -33,7 +33,7 @@ def create_currency_config(main_ticker: str,
     return cfg
 
 COSMOS_CONF = create_currency_config("ATOM", "Cosmos", get_sub_config("cosmos"))
-COSMOS_PACKED_DERIVATION_PATH = pack_derivation_path("m/44'/118'/5'/0'/3")
+COSMOS_PACKED_DERIVATION_PATH = pack_derivation_path("m/44'/118'/5'/0/3")
 COSMOS_PACKED_DERIVATION_PATH_SIGN_INIT = bytes([0x2c, 0x00, 0x00, 0x80,
                                               0x76, 0x00, 0x00, 0x80,
                                               0x05, 0x00, 0x00, 0x80,
