@@ -30,7 +30,6 @@ def pytest_configure(config):
             "tezos": "Tezos Wallet",
             "litecoin": "Litecoin",
             "DOT": "Polkadot",
-            "tron": "Tron",
             "ton": "TON",
             "ATOM": "Cosmos",
             "near": "NEAR",
