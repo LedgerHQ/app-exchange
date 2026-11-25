@@ -57,15 +57,6 @@ on:
         default: 'LedgerHQ/app-polkadot-dev'
         type: string
 
-      branch_for_tron:
-        required: false
-        default: 'develop'
-        type: string
-      repo_for_tron:
-        required: false
-        default: 'LedgerHQ/app-tron-dev'
-        type: string
-
       branch_for_near:
         required: false
         default: 'develop'
@@ -150,9 +141,6 @@ jobs:
           - name: DOT
             repo: ${{ inputs.repo_for_polkadot }}
             branch: ${{ inputs.branch_for_polkadot }}
-          - name: tron
-            repo: ${{ inputs.repo_for_tron }}
-            branch: ${{ inputs.branch_for_tron }}
           - name: ton
             repo: ${{ inputs.repo_for_ton }}
             branch: ${{ inputs.branch_for_ton }}
