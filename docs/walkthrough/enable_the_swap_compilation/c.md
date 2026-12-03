@@ -1,10 +1,10 @@
 ## Enable the SWAP feature
 
-In the Makefile, set the variable `ENABLE_SWAP = 1` or `ENABLE_TESTING_SWAP = 1` of the standard Makefile, as shown in the example below:
+In the `FEATURES` list of the `ledger_app()` call in your `CMakeLists.txt`, add the `SWAP` or `TESTING_SWAP` feature, as shown in the example below:
 
-[`app-boilerplate/Makefile`](https://github.com/LedgerHQ/app-boilerplate/blob/master/Makefile)
-```Makefile
---8<-- "docs/deps/app-boilerplate/Makefile:variables"
+[`app-boilerplate/CMakeLists.txt`](https://github.com/LedgerHQ/app-boilerplate/blob/master/CMakeLists.txt)
+```cmake
+--8<-- "docs/deps/app-boilerplate/CMakeLists.txt:100:114"
 ```
 
 Then compile your application, you **may** encounter the following error if you do not have a recent Boilerplate fork:
