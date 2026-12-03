@@ -15,49 +15,29 @@ from scalecodec.type_registry import load_type_registry_preset
 from scalecodec.utils.ss58 import ss58_decode
 
 
-def fetch_metadata(tx_blob) -> bytes:
-    url = "https://polkadot-metadata-shortener.api.live.ledger.com/transaction/metadata"
-    headers = {
-        "Content-Type": "application/json"
-    }
+# Relay chain endpoint: the default chain of this API is Asset Hub
+METADATA_BLOB_URL = "https://polkadot-mainnet-rest-api.coin.ledger.com/v1/rc/transaction/metadata-blob"
+
+def _hex_to_bytes(hex_string: str) -> bytes:
+    if hex_string.startswith("0x"):
+        hex_string = hex_string[2:]
+    return bytes.fromhex(hex_string)
+
+# Returns the metadata hash and the metadata proof of a relay chain transaction
+def fetch_metadata_blob(call_data: bytes, extrinsic_extra: bytes, signed_extra: bytes) -> tuple[bytes, bytes]:
     payload = {
-        "chain": {
-            "id": "dot"
-        },
-        "txBlob": tx_blob.hex()
+        "callData": "0x" + call_data.hex(),
+        "includedInExtrinsic": "0x" + extrinsic_extra.hex(),
+        "includedInSignedData": "0x" + signed_extra.hex(),
     }
+    print(f"Requesting metadata blob: {payload}")
+    response = requests.post(METADATA_BLOB_URL, headers={"Content-Type": "application/json"}, data=json.dumps(payload))
+    if response.status_code != 200:
+        raise Exception(f"Error fetching metadata blob: {response.status_code} - {response.text}")
 
-    response = requests.post(url, headers=headers, data=json.dumps(payload))
-
-    if response.status_code == 200:
-        metadata_hex = response.json().get("txMetadata")
-        if metadata_hex.startswith("0x"):
-            # Strip the "0x" prefix
-            metadata_hex = metadata_hex[2:]
-        # Convert the hex string to bytes
-        return bytes.fromhex(metadata_hex)
-    else:
-        raise Exception(f"Error fetching metadata: {response.status_code} - {response.text}")
-
-def fetch_short_metadata() -> bytes:
-    url = "https://polkadot-metadata-shortener.api.live.ledger.com/node/metadata/hash"
-    headers = {
-        "Content-Type": "application/json"
-    }
-    payload = {
-        "id": "dot"
-    }
-
-    response = requests.post(url, headers=headers, data=json.dumps(payload))
-
-    if response.status_code == 200:
-        # Assuming the metadata hash is returned as a hex string prefixed with "0x"
-        metadata_hash_hex = response.json().get("metadataHash")
-        if metadata_hash_hex.startswith("0x"):
-            metadata_hash_hex = metadata_hash_hex[2:]  # Strip the "0x" prefix
-        return bytes.fromhex(metadata_hash_hex)  # Convert the hex string to bytes
-    else:
-        raise Exception(f"Error fetching short metadata: {response.status_code} - {response.text}")
+    content = response.json()
+    print(f"Metadata blob received: specVersion={content.get('specVersion')} metadataHash={content.get('metadataHash')}")
+    return _hex_to_bytes(content["metadataHash"]), _hex_to_bytes(content["metadataBlob"])
 
 class Method(IntEnum):
     BALANCE_TRANSFER_ALLOW_DEATH = 0x0500
@@ -82,7 +62,7 @@ def _format_amount(amount: int) -> bytes:
 ERA = "f500"
 NONCE = 0
 CHECK_METADATA_HASH = 1
-SPEC_VERSION = 1003000
+SPEC_VERSION = 2006000
 TX_VERSION = 26
 GENESIS_HASH = bytes([
     0x91, 0xb1, 0x71, 0xbb, 0x15, 0x8e, 0x2d, 0x38, 0x48, 0xfa,
@@ -92,9 +72,16 @@ GENESIS_HASH = bytes([
 ])
 # We don't care about the block hash content
 BLOCK_HASH = bytes([0x00] * 32)
-SHORT_METADATA_ID = 1
-# Dynamic fetch of short metadata as it may change in the future
-SHORT_METADATA = fetch_short_metadata()
+METADATA_HASH_NONE = bytes([0x00])
+METADATA_HASH_SOME = bytes([0x01])
+
+# Builds the signed-only extension data, ending with the encoded Option<metadata hash>
+def _build_signed_extra(metadata_hash_option: bytes) -> bytes:
+    return SPEC_VERSION.to_bytes(4, "little") \
+        + TX_VERSION.to_bytes(4, "little") \
+        + GENESIS_HASH \
+        + BLOCK_HASH \
+        + metadata_hash_option
 
 class Errors:
     ERR_SWAP_CHECK_WRONG_METHOD = 0x6984
@@ -189,22 +176,22 @@ class PolkadotClient:
         key = self.get_pubkey()
 
         path = DOT_PACKED_DERIVATION_PATH_SIGN_INIT
-        tx_blob = Method.BALANCE_TRANSFER_ALLOW_DEATH.to_bytes(2, "big") \
+        call_data = Method.BALANCE_TRANSFER_ALLOW_DEATH.to_bytes(2, "big") \
             + AccountIdLookupType.ID.to_bytes(1, "big") \
             + _polkadot_address_to_pk(address) \
-            + _format_amount(send_amount) \
-            + bytes.fromhex(ERA) \
+            + _format_amount(send_amount)
+        # Compact nonce and compact tip, both zero, are encoded on 2 bytes
+        extrinsic_extra = bytes.fromhex(ERA) \
             + NONCE.to_bytes(2, "little") \
-            + CHECK_METADATA_HASH.to_bytes(1, "little") \
-            + SPEC_VERSION.to_bytes(4, "little") \
-            + TX_VERSION.to_bytes(4, "little") \
-            + GENESIS_HASH \
-            + BLOCK_HASH \
-            + SHORT_METADATA_ID.to_bytes(1, "little") \
-            + SHORT_METADATA
+            + CHECK_METADATA_HASH.to_bytes(1, "little")
 
+        # The hash is part of the signed data, so request it first with no hash
+        metadata_hash, _ = fetch_metadata_blob(call_data, extrinsic_extra, _build_signed_extra(METADATA_HASH_NONE))
+        signed_extra = _build_signed_extra(METADATA_HASH_SOME + metadata_hash)
+        _, metadata = fetch_metadata_blob(call_data, extrinsic_extra, signed_extra)
+
+        tx_blob = call_data + extrinsic_extra + signed_extra
         tx_blob_length = len(tx_blob).to_bytes(2, "little")
-        metadata = fetch_metadata(tx_blob)
         message = tx_blob + metadata
 
         chunk_0 = path + tx_blob_length
