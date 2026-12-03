@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stdint.h>
+
 #include "os.h"
 #include "os_io_seproxyhal.h"
 #include "states.h"
@@ -29,7 +31,12 @@
 #define TICKER_MAX_SIZE_B  9
 #define APPNAME_MIN_SIZE_B 3
 
-#define MAX_COIN_SUB_CONFIG_SIZE 64
+#define MAX_APDU_DATA_SIZE_B UINT8_MAX
+// UINT8_MAX - 5 length bytes - min ticker - min app name - min DER signature - min address
+// parameters (1)
+#define MAX_COIN_SUB_CONFIG_SIZE                                          \
+    (MAX_APDU_DATA_SIZE_B - 5U - TICKER_MIN_SIZE_B - APPNAME_MIN_SIZE_B - \
+     MIN_DER_SIGNATURE_LENGTH - 1U)
 
 extern uint8_t G_io_seproxyhal_spi_buffer[IO_SEPROXYHAL_BUFFER_SIZE_B];
 
