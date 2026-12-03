@@ -158,6 +158,23 @@ class TestRobustnessCHECK_ADDRESS:
             rapdu = ex._exchange(Command.CHECK_PAYOUT_ADDRESS, payload=payload)
             assert rapdu.status == Errors.INCORRECT_COMMAND_DATA
 
+    def test_sub_config_above_64_bytes(self, backend):
+        ex = ExchangeClient(backend, Rate.FIXED, SubCommand.SWAP)
+
+        # 65 bytes and 145 bytes (max guaranteed fit in one 255-byte APDU with ticker "ETH",
+        # app "Ethereum", a 73-byte DER signature, and the 21-byte derivation path).
+        for sub_config_size in (65, 145):
+            conf = create_eth_currency_config("ETH", "Ethereum", b"\x00" * sub_config_size)
+            payload = prefix_with_len(conf) + sign_currency_conf(conf) + prefix_with_len(CURRENCY_TO.packed_derivation_path)
+            assert len(payload) <= 255
+
+            backend.raise_policy = RaisePolicy.RAISE_ALL_BUT_0x9000
+            self._restart_test(backend, ex)
+            backend.raise_policy = RaisePolicy.RAISE_NOTHING
+            rapdu = ex._exchange(Command.CHECK_PAYOUT_ADDRESS, payload=payload)
+            # parse_coin_config accepts the size; Ethereum rejects the dummy sub-config content.
+            assert rapdu.status == Errors.AMOUNT_FORMATTING_FAILED
+
     def test_currency_normalization_correct(self, backend):
         ex = ExchangeClient(backend, Rate.FIXED, SubCommand.SWAP)
 
