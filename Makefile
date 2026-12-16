@@ -166,7 +166,10 @@ endif
 
 ########################################
 
+# The protobuf files need no SDK and no device: `make proto` does not read the SDK.
+ifneq ($(MAKECMDGOALS),proto)
 include $(BOLOS_SDK)/Makefile.standard_app
+endif
 
 ########################################
 #      Protobuf files regeneration     #
