@@ -36,8 +36,9 @@ jobs:
     name: Build Ethereum for swap tests
     uses: LedgerHQ/ledger-app-workflows/.github/workflows/reusable_build.yml@v1
     with:
-      app_repository: 'LedgerHQ/app-ethereum-dev'
-      app_branch_name: 'develop'
+      # The private -dev repository tests against the private dependencies, the public repository against the public ones
+      app_repository: ${{ endsWith(github.repository, '-dev') && 'LedgerHQ/app-ethereum-dev' || 'LedgerHQ/app-ethereum' }}
+      app_branch_name: ${{ endsWith(github.repository, '-dev') && 'develop' || 'master' }}
       upload_app_binaries_artifact: 'app_ethereum_binaries'
       use_case: 'use_test_keys'
     secrets:
@@ -51,43 +52,66 @@ jobs:
       matrix:
         coin:
           # this list shall be built dynamically in the future
-          - repo: 'LedgerHQ/app-boilerplate'
-            branch: 'master'
+          # Applications without a private -dev repository use the same public repository in both columns
+          - dev_repository: 'LedgerHQ/app-boilerplate'
+            dev_branch: 'master'
+            public_repository: 'LedgerHQ/app-boilerplate'
+            public_branch: 'master'
             use_case: ''
-          - repo: 'LedgerHQ/app-solana-dev'
-            branch: 'develop'
+          - dev_repository: 'LedgerHQ/app-solana-dev'
+            dev_branch: 'develop'
+            public_repository: 'LedgerHQ/app-solana'
+            public_branch: 'master'
             use_case: 'trusted_name_test'
-          - repo: 'LedgerHQ/app-hedera-dev'
-            branch: 'develop'
+          - dev_repository: 'LedgerHQ/app-hedera-dev'
+            dev_branch: 'develop'
+            public_repository: 'LedgerHQ/app-hedera'
+            public_branch: 'master'
             use_case: ''
-          - repo: 'LedgerHQ/app-boilerplate-rust'
-            branch: 'main'
+          - dev_repository: 'LedgerHQ/app-boilerplate-rust'
+            dev_branch: 'main'
+            public_repository: 'LedgerHQ/app-boilerplate-rust'
+            public_branch: 'main'
             use_case: ''
-          - repo: 'LedgerHQ/app-sui-dev'
-            branch: 'develop'
+          - dev_repository: 'LedgerHQ/app-sui-dev'
+            dev_branch: 'develop'
+            public_repository: 'LedgerHQ/app-sui'
+            public_branch: 'main'
             use_case: ''
-          - repo: 'LedgerHQ/app-cardano-dev'
-            branch: 'develop'
+          - dev_repository: 'LedgerHQ/app-cardano-dev'
+            dev_branch: 'develop'
+            public_repository: 'LedgerHQ/app-cardano'
+            public_branch: 'main'
             use_case: ''
-          - repo: 'LedgerHQ/app-xrp-dev'
-            branch: 'develop'
+          - dev_repository: 'LedgerHQ/app-xrp-dev'
+            dev_branch: 'develop'
+            public_repository: 'LedgerHQ/app-xrp'
+            public_branch: 'master'
             use_case: ''
-          - repo: 'LedgerHQ/app-stellar-dev'
-            branch: 'develop'
+          - dev_repository: 'LedgerHQ/app-stellar-dev'
+            dev_branch: 'develop'
+            public_repository: 'LedgerHQ/app-stellar'
+            public_branch: 'master'
             use_case: ''
-          - repo: 'LedgerHQ/app-aleo-dev'
-            branch: 'develop'
+          - dev_repository: 'LedgerHQ/app-aleo-dev'
+            dev_branch: 'develop'
+            public_repository: 'LedgerHQ/app-aleo'
+            public_branch: 'master'
             use_case: ''
-          - repo: 'LedgerHQ/app-celo-spender-dev'
-            branch: 'develop'
+          - dev_repository: 'LedgerHQ/app-celo-spender-dev'
+            dev_branch: 'develop'
+            public_repository: 'LedgerHQ/app-celo-spender'
+            public_branch: 'master'
             use_case: ''
-          - repo: 'LedgerHQ/app-tron-dev'
-            branch: 'develop'
+          - dev_repository: 'LedgerHQ/app-tron-dev'
+            dev_branch: 'develop'
+            public_repository: 'LedgerHQ/app-tron'
+            public_branch: 'master'
             use_case: ''
     uses: LedgerHQ/ledger-app-workflows/.github/workflows/reusable_swap_tests.yml@v1
     with:
-      app_repository: ${{ matrix.coin.repo }}
-      app_branch_name: ${{ matrix.coin.branch }}
+      app_repository: ${{ endsWith(github.repository, '-dev') && matrix.coin.dev_repository || matrix.coin.public_repository }}
+      app_branch_name: ${{ endsWith(github.repository, '-dev') && matrix.coin.dev_branch || matrix.coin.public_branch }}
       use_case: ${{ matrix.coin.use_case }}
       exchange_binaries_artifact: 'app_exchange_binaries'
       ethereum_binaries_artifact: 'app_ethereum_binaries'

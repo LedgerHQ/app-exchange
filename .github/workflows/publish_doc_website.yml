@@ -32,11 +32,13 @@ jobs:
       - name: Checkout solana
         uses: actions/checkout@v7
         with:
-          repository: LedgerHQ/app-solana-dev
-          token: ${{ secrets.CI_BOT_TOKEN }}
+          # The private -dev repository documents the private Solana sources, the public repository the public ones
+          repository: ${{ endsWith(github.repository, '-dev') && 'LedgerHQ/app-solana-dev' || 'LedgerHQ/app-solana' }}
+          # The public repository holds no CI_BOT_TOKEN and reads the public Solana repository with its own token
+          token: ${{ secrets.CI_BOT_TOKEN || github.token }}
           persist-credentials: false
           submodules: recursive
-          ref: develop
+          ref: ${{ endsWith(github.repository, '-dev') && 'develop' || 'master' }}
           path: ./docs/deps/app-solana
           fetch-depth: 1
 

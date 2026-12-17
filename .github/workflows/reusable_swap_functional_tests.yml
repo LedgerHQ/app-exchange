@@ -3,103 +3,105 @@ name: Reusable swap functional tests
 on:
   workflow_call:
     inputs:
+      # Each empty repo_for_* or branch_for_* input selects the private -dev dependency when the calling repository
+      # ends with -dev, else the public dependency on its release branch
       branch_for_exchange:
         required: false
-        default: 'develop'
+        default: ''
         type: string
       repo_for_exchange:
         required: false
-        default: 'LedgerHQ/app-exchange-dev'
+        default: ''
         type: string
 
       branch_for_tezos:
         required: false
-        default: 'develop'
+        default: ''
         type: string
       repo_for_tezos:
         required: false
-        default: 'LedgerHQ/app-tezos-dev'
+        default: ''
         type: string
 
       branch_for_ethereum:
         required: false
-        default: 'develop'
+        default: ''
         type: string
       repo_for_ethereum:
         required: false
-        default: 'LedgerHQ/app-ethereum-dev'
+        default: ''
         type: string
 
       branch_for_bitcoin_legacy:
         required: false
-        default: 'develop'
+        default: ''
         type: string
       repo_for_bitcoin_legacy:
         required: false
-        default: 'LedgerHQ/app-bitcoin-legacy-dev'
+        default: ''
         type: string
 
       branch_for_bitcoin:
         required: false
-        default: 'develop'
+        default: ''
         type: string
       repo_for_bitcoin:
         required: false
-        default: 'LedgerHQ/app-bitcoin-dev'
+        default: ''
         type: string
 
       branch_for_polkadot:
         required: false
-        default: 'develop'
+        default: ''
         type: string
       repo_for_polkadot:
         required: false
-        default: 'LedgerHQ/app-polkadot-dev'
+        default: ''
         type: string
 
       branch_for_near:
         required: false
-        default: 'develop'
+        default: ''
         type: string
       repo_for_near:
         required: false
-        default: 'LedgerHQ/app-near-dev'
+        default: ''
         type: string
 
       branch_for_ton:
         required: false
-        default: 'develop'
+        default: ''
         type: string
       repo_for_ton:
         required: false
-        default: 'LedgerHQ/app-ton-dev'
+        default: ''
         type: string
 
       branch_for_cosmos:
         required: false
-        default: 'develop'
+        default: ''
         type: string
       repo_for_cosmos:
         required: false
-        default: 'LedgerHQ/app-cosmos-dev'
+        default: ''
         type: string
 
       branch_for_aptos:
         required: false
-        default: 'develop'
+        default: ''
         type: string
       repo_for_aptos:
         required: false
-        default: 'LedgerHQ/app-aptos-dev'
+        default: ''
         type: string
 
       branch_for_kas:
         required: false
-        default: 'develop'
+        default: ''
         type: string
       repo_for_kas:
         required: false
-        default: 'LedgerHQ/app-kaspa-dev'
+        default: ''
         type: string
 
       test_filter:
@@ -113,7 +115,7 @@ on:
         type: boolean
     secrets:
       token:
-        description: 'A token with read access to the private application repositories'
+        description: 'A token with read access to the private application repositories, not necessary for the public ones'
         required: false
 
 jobs:
@@ -124,42 +126,86 @@ jobs:
       matrix:
         coin:
           - name: tezos
-            repo: ${{ inputs.repo_for_tezos }}
-            branch: ${{ inputs.branch_for_tezos }}
+            requested_repository: ${{ inputs.repo_for_tezos }}
+            requested_branch: ${{ inputs.branch_for_tezos }}
+            dev_repository: 'LedgerHQ/app-tezos-dev'
+            dev_branch: 'develop'
+            public_repository: 'LedgerHQ/app-tezos'
+            public_branch: 'main'
           - name: ethereum
-            repo: ${{ inputs.repo_for_ethereum }}
-            branch: ${{ inputs.branch_for_ethereum }}
+            requested_repository: ${{ inputs.repo_for_ethereum }}
+            requested_branch: ${{ inputs.branch_for_ethereum }}
+            dev_repository: 'LedgerHQ/app-ethereum-dev'
+            dev_branch: 'develop'
+            public_repository: 'LedgerHQ/app-ethereum'
+            public_branch: 'master'
           - name: ethereum_classic
-            repo: ${{ inputs.repo_for_ethereum }}
-            branch: ${{ inputs.branch_for_ethereum }}
+            requested_repository: ${{ inputs.repo_for_ethereum }}
+            requested_branch: ${{ inputs.branch_for_ethereum }}
+            dev_repository: 'LedgerHQ/app-ethereum-dev'
+            dev_branch: 'develop'
+            public_repository: 'LedgerHQ/app-ethereum'
+            public_branch: 'master'
           - name: litecoin
-            repo: ${{ inputs.repo_for_bitcoin_legacy }}
-            branch: ${{ inputs.branch_for_bitcoin_legacy }}
+            requested_repository: ${{ inputs.repo_for_bitcoin_legacy }}
+            requested_branch: ${{ inputs.branch_for_bitcoin_legacy }}
+            dev_repository: 'LedgerHQ/app-bitcoin-legacy-dev'
+            dev_branch: 'develop'
+            public_repository: 'LedgerHQ/app-bitcoin-legacy'
+            public_branch: 'master'
           - name: bitcoin
-            repo: ${{ inputs.repo_for_bitcoin }}
-            branch: ${{ inputs.branch_for_bitcoin }}
+            requested_repository: ${{ inputs.repo_for_bitcoin }}
+            requested_branch: ${{ inputs.branch_for_bitcoin }}
+            dev_repository: 'LedgerHQ/app-bitcoin-dev'
+            dev_branch: 'develop'
+            public_repository: 'LedgerHQ/app-bitcoin'
+            public_branch: 'master'
           - name: DOT
-            repo: ${{ inputs.repo_for_polkadot }}
-            branch: ${{ inputs.branch_for_polkadot }}
+            requested_repository: ${{ inputs.repo_for_polkadot }}
+            requested_branch: ${{ inputs.branch_for_polkadot }}
+            dev_repository: 'LedgerHQ/app-polkadot-dev'
+            dev_branch: 'develop'
+            public_repository: 'LedgerHQ/app-polkadot'
+            public_branch: 'main'
           - name: ton
-            repo: ${{ inputs.repo_for_ton }}
-            branch: ${{ inputs.branch_for_ton }}
+            requested_repository: ${{ inputs.repo_for_ton }}
+            requested_branch: ${{ inputs.branch_for_ton }}
+            dev_repository: 'LedgerHQ/app-ton-dev'
+            dev_branch: 'develop'
+            public_repository: 'LedgerHQ/app-ton'
+            public_branch: 'master'
           - name: near
-            repo: ${{ inputs.repo_for_near }}
-            branch: ${{ inputs.branch_for_near }}
+            requested_repository: ${{ inputs.repo_for_near }}
+            requested_branch: ${{ inputs.branch_for_near }}
+            dev_repository: 'LedgerHQ/app-near-dev'
+            dev_branch: 'develop'
+            public_repository: 'LedgerHQ/app-near'
+            public_branch: 'main'
           - name: ATOM
-            repo: ${{ inputs.repo_for_cosmos }}
-            branch: ${{ inputs.branch_for_cosmos }}
+            requested_repository: ${{ inputs.repo_for_cosmos }}
+            requested_branch: ${{ inputs.branch_for_cosmos }}
+            dev_repository: 'LedgerHQ/app-cosmos-dev'
+            dev_branch: 'develop'
+            public_repository: 'LedgerHQ/app-cosmos'
+            public_branch: 'main'
           - name: APTOS
-            repo: ${{ inputs.repo_for_aptos }}
-            branch: ${{ inputs.branch_for_aptos }}
+            requested_repository: ${{ inputs.repo_for_aptos }}
+            requested_branch: ${{ inputs.branch_for_aptos }}
+            dev_repository: 'LedgerHQ/app-aptos-dev'
+            dev_branch: 'develop'
+            public_repository: 'LedgerHQ/app-aptos'
+            public_branch: 'main'
           - name: kaspa
-            repo: ${{ inputs.repo_for_kas }}
-            branch: ${{ inputs.branch_for_kas }}
+            requested_repository: ${{ inputs.repo_for_kas }}
+            requested_branch: ${{ inputs.branch_for_kas }}
+            dev_repository: 'LedgerHQ/app-kaspa-dev'
+            dev_branch: 'develop'
+            public_repository: 'LedgerHQ/app-kaspa'
+            public_branch: 'main'
     uses: LedgerHQ/ledger-app-workflows/.github/workflows/reusable_build.yml@v1
     with:
-      app_repository: ${{ matrix.coin.repo }}
-      app_branch_name: ${{ matrix.coin.branch }}
+      app_repository: ${{ matrix.coin.requested_repository || (endsWith(github.repository, '-dev') && matrix.coin.dev_repository || matrix.coin.public_repository) }}
+      app_branch_name: ${{ matrix.coin.requested_branch || (endsWith(github.repository, '-dev') && matrix.coin.dev_branch || matrix.coin.public_branch) }}
       # Set the coin variant to build with COIN or CHAIN depending on the app + flags for ETH compilation
       # As a rule of thumb we don't care about giving unexisting flags to other apps, it has no effect
       flags: "COIN=${{ matrix.coin.name }} CHAIN=${{ matrix.coin.name }} CAL_TEST_KEY=1 DOMAIN_NAME_TEST_KEY=1 SET_PLUGIN_TEST_KEY=1 NFT_TEST_KEY=1 TRUSTED_NAME_TEST_KEY=1"
@@ -186,8 +232,8 @@ jobs:
     name: Build Exchange
     uses: LedgerHQ/ledger-app-workflows/.github/workflows/reusable_build.yml@v1
     with:
-      app_repository: ${{ inputs.repo_for_exchange }}
-      app_branch_name: ${{ inputs.branch_for_exchange }}
+      app_repository: ${{ inputs.repo_for_exchange || (endsWith(github.repository, '-dev') && 'LedgerHQ/app-exchange-dev' || 'LedgerHQ/app-exchange') }}
+      app_branch_name: ${{ inputs.branch_for_exchange || (endsWith(github.repository, '-dev') && 'develop' || 'master') }}
       flags: "TESTING=1 TEST_PUBLIC_KEY=1 TRUSTED_NAME_TEST_KEY=1 DEBUG=1"
       upload_app_binaries_artifact: exchange_binaries
       enable_stack_consumption: false
@@ -201,8 +247,8 @@ jobs:
       - merge_libraries_build
     uses: LedgerHQ/ledger-app-workflows/.github/workflows/reusable_ragger_tests.yml@v1
     with:
-      app_repository: ${{ inputs.repo_for_exchange }}
-      app_branch_name: ${{ inputs.branch_for_exchange }}
+      app_repository: ${{ inputs.repo_for_exchange || (endsWith(github.repository, '-dev') && 'LedgerHQ/app-exchange-dev' || 'LedgerHQ/app-exchange') }}
+      app_branch_name: ${{ inputs.branch_for_exchange || (endsWith(github.repository, '-dev') && 'develop' || 'master') }}
       download_app_binaries_artifact: exchange_binaries
       lib_binaries_artifact: libraries_binaries
       lib_binaries_artifact_dir: test/python/lib_binaries/
